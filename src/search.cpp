@@ -1356,6 +1356,10 @@ moves_loop:  // When in check, search starts here
         else if (move == ttData.move)
             r -= 1909;
 
+	// Increase reductions for no tt bound
+	if (ttData.bound == BOUND_NONE && !PvNode)
+	    r = r * 7 / 4;
+
         if (capture)
             ss->statScore =
               (973 * int(PieceValue[pos.captured_piece()])
