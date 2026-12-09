@@ -1041,14 +1041,16 @@ Value Search::Worker::search(
 
 
     // Step 8. Razoring
-    // If eval is really low, skip search entirely and return the qsearch value
-    if (!cutNode && eval < alpha - (339 + 100 * PvNode) * depth && !seekMate) {
-	if (allNode)
+    // If eval is really low, reduce search depth or return qsearch.
+    if (!cutNode && eval < alpha - (339 + 100 * PvNode) * depth && !seekMate)
+    {
+        if (allNode)
             return qsearch<NonPV>(pos, ss, alpha, beta);
 
-	Value v = search<NonPV>(pos, ss, alpha, alpha + 1, depth - ((eval - alpha) / depth * 100), false);
+        int reduction = std::abs(eval - alpha) / 100;
+        int reducedDepth = std::clamp(depth - reduction, 1, depth);
 
-	return v;
+        return search<NonPV>(pos, ss, alpha, alpha + 1, reducedDepth, false);
     }
 
     // Step 9. Futility pruning: child node
