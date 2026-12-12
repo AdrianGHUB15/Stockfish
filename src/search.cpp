@@ -1041,9 +1041,18 @@ Value Search::Worker::search(
 
 
     // Step 8. Razoring
-    // If eval is really low, skip search entirely and return the qsearch value
-    if (allNode && eval < alpha - 339 * depth && !seekMate)
-        return qsearch<NonPV>(pos, ss, alpha, beta);
+    // If eval is really low, reduce search depth or return qsearch.
+    if (!cutNode && eval < alpha - (339 + 100 * PvNode) * depth && !seekMate)
+    {
+        if (allNode)
+            return qsearch<NonPV>(pos, ss, alpha, beta);
+
+        int reduction = std::abs(eval - alpha) / 100;
+        int reducedDepth = std::clamp(depth - reduction, 1, depth);
+
+        Value v = search<NonPV>(pos, ss, alpha, alpha + 1, reducedDepth, false);
+	return std::clamp(v, VALUE_TB_LOSS_IN_MAX_PLY, VALUE_TB_WIN_IN_MAX_PLY);
+    }
 
     // Step 9. Futility pruning: child node
     // The depth condition is important for mate finding. It should NOT be tuned.
