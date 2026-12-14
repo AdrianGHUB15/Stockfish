@@ -1437,6 +1437,9 @@ moves_loop:  // When in check, search starts here
                 r += (givesCheck ? -r : r) / 4;
         }
 
+	if (r - r / 1024 * 1024 <= 200)
+	    r += r - r / 1024 * 1024;
+
         // Apply the computed LMR
         if (depth >= 2 && moveCount > 1)
         {
