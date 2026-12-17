@@ -1054,7 +1054,7 @@ Value Search::Worker::search(
 	Value v = qsearch<NonPV>(pos, ss, alpha, beta);
 
 	const int bonus =
-        std::clamp(int(value - ss->staticEval) * 704 / 1024,
+        std::clamp(int(v - ss->staticEval) * 704 / 1024,
                                  -CORRECTION_HISTORY_LIMIT / 4, CORRECTION_HISTORY_LIMIT / 4);
         update_correction_history(pos, ss, *this, 1098 * bonus / 1024);
 
