@@ -1288,7 +1288,7 @@ moves_loop:  // When in check, search starts here
                   capture_entry(captureHistory, pos, move, pos.threats_by(ALL_PIECES));
 
                 // Futility pruning for captures
-                if (!givesCheck && lmrDepth < 8)
+                if (!ss->inCheck && !givesCheck && lmrDepth < 8)
                 {
                     Value futilityValue = ss->staticEval + 234 + 238 * lmrDepth
                                         + PieceValue[capturedPiece] + 117 * captHist / 1024;
