@@ -1177,12 +1177,6 @@ Value Search::Worker::search(
 
     improving |= ss->staticEval >= beta;
 
-    // Step 11. Internal iterative reductions
-    // At sufficient depth, reduce depth for PV/Cut nodes without a TTMove.
-    // (*Scaler) Making IIR more aggressive scales poorly.
-    if (!allNode && depth >= 6 && !ttData.move)
-        depth--;
-
     // Step 12. ProbCut
     // If we have a good enough capture (or queen promotion) and a reduced search
     // returns a value much above beta, we can (almost) safely prune the previous move.
@@ -1228,6 +1222,11 @@ Value Search::Worker::search(
     }
 
 moves_loop:  // When in check, search starts here
+    // Step 11. Internal iterative reductions
+    // At sufficient depth, reduce depth for PV/Cut nodes without a TTMove.
+    // (*Scaler) Making IIR more aggressive scales poorly.
+    if (!allNode && depth >= 6 && !ttData.move)
+        depth--;
 
     // Step 13. A small ProbCut idea
     probCutBeta = beta + 404;
