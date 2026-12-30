@@ -862,7 +862,7 @@ Value Search::Worker::search(
     Move  move, bestMove;
     Depth extension, newDepth;
     Value bestValue, value, eval, maxValue, probCutBeta;
-    bool  improving, opponentWorsening;
+    bool  improving, opponentWorsening, SEbonus;
 
     SearchedList capturesSearched;
     SearchedList quietsSearched;
@@ -1244,7 +1244,10 @@ moves_loop:  // When in check, search starts here
         assert(move.is_ok());
 
         if (move == excludedMove)
+	{
+            SEbonus = true;
             continue;
+	}
 
         // At root obey the "searchmoves" option and skip moves not listed in Root
         // Move List. In MultiPV mode we also skip PV moves that have already been
@@ -1383,7 +1386,7 @@ moves_loop:  // When in check, search starts here
                                  - (ss->ply > rootDepth) * 42;
 
                 extension =
-                  1 + (value < singularBeta - doubleMargin) + (value < singularBeta - tripleMargin);
+                  1 + (value < singularBeta - doubleMargin) + (value < singularBeta - tripleMargin) + SEbonus;
 
                 depth++;
             }
