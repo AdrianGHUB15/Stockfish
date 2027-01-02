@@ -1405,6 +1405,10 @@ moves_loop:  // When in check, search starts here
                   1 + (value < singularBeta - doubleMargin) + (value < singularBeta - tripleMargin);
 
                 depth++;
+
+		// Save SE data into transposition table
+                ttWriter.write(posKey, value_to_tt(value, ss->ply), ss->ttPv, BOUND_LOWER,
+                               singularDepth, move, unadjustedStaticEval, tt.generation());
             }
 
             // Multi-cut pruning
